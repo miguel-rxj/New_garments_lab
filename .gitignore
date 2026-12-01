@@ -12,6 +12,9 @@ env/
 __pycache__/
 *.py[cod]
 *$py.class
+build/
+dist/
+*.egg-info/
 
 # ==========================================
 # 3. CACHE Y PRUEBAS
@@ -19,15 +22,19 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.tox/
+.nox/
 .ipynb_checkpoints/
 .cache/
 .coverage
+.coverage.*
 htmlcov/
 
 # ==========================================
-# 4. CONFIGURACION LOCAL DE VS CODE
+# 4. CONFIGURACIÓN LOCAL DEL EDITOR
 # ==========================================
 .vscode/
+.idea/
 
 # ==========================================
 # 5. CREDENCIALES Y VARIABLES DE ENTORNO
@@ -37,6 +44,8 @@ htmlcov/
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
 
 # ==========================================
 # 6. ARCHIVOS TEMPORALES Y DEL SISTEMA
@@ -52,15 +61,14 @@ Desktop.ini
 # ==========================================
 /modelos/*
 !/modelos/.gitkeep
-!/modelos/fashion_mnist.keras
+*.keras
+*.h5
 
 # ==========================================
 # 8. RESULTADOS Y GRAFICAS
 # ==========================================
 /resultados/*
 !/resultados/.gitkeep
-!/resultados/*.png
-!/resultados/*.json
 
 # ==========================================
 # 9. IMAGENES DE PRUEBA
@@ -73,4 +81,10 @@ Desktop.ini
 # ==========================================
 /datasets/
 /data/
+/datos/
+/images/
+/myntradataset/
+/styles.csv
+archive.zip
+/*.zip
 /.keras/

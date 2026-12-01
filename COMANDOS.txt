@@ -16,6 +16,11 @@ Verifica el intérprete, las importaciones, las versiones y el backend de Keras:
 python .\verificar_entorno.py
 python -m pip check
 
+INTERFAZ DE ESCRITORIO
+
+Abre la interfaz de Tkinter para usar cámara, imágenes, entrenamiento y resultados:
+.\.venv\Scripts\python.exe .\iniciar_interfaz.py
+
 FASHION MNIST
 
 Muestra las primeras 20 imágenes. La primera carga descarga el dataset si falta:
@@ -47,8 +52,29 @@ python .\operacion_03\01_preprocesamiento.py ".\imagenes\prenda.jpg"
 Clasifica el archivo local con el modelo guardado:
 python .\operacion_03\02_prediccion_imagen.py ".\imagenes\prenda.jpg"
 
-Abre la cámara. Pulsa Espacio para clasificar el recuadro y Esc o Q para salir:
-python .\operacion_03\03_prediccion_camara.py
+Abre la cámara con Fashion MNIST. Pulsa Espacio para clasificar y Esc o Q para salir:
+python .\operacion_03\03_prediccion_camara.py --modelo fashion_mnist
+
+STYLES · CATÁLOGO Y CÁMARA EN TIEMPO REAL
+
+Prepara archive.zip desde la raíz, datos/ o Downloads:
+python .\operacion_04\00_preparar_datos.py
+
+Si el ZIP está en otra carpeta, indica su ruta. Usa --forzar para renovar la extracción:
+python .\operacion_04\00_preparar_datos.py --zip "C:\ruta\archive.zip"
+
+Comprueba los datos y prueba todo el entrenamiento con un subconjunto:
+python .\verificar_entorno.py
+python .\operacion_04\01_entrenar_styles.py --rapido --sin-ventana
+
+Entrena con la selección completa. Los archivos de salida reemplazan los del modo rápido:
+python .\operacion_04\01_entrenar_styles.py --sin-ventana
+
+Si el tiempo en CPU es excesivo, ejecuta solo la primera fase:
+python .\operacion_04\01_entrenar_styles.py --epocas-fase2 0 --sin-ventana
+
+Abre la cámara. Espacio captura, C alterna el modo continuo y Esc o Q sale:
+python .\operacion_03\03_prediccion_camara.py --modelo styles --cada 5
 
 ARCHIVOS GENERADOS
 
@@ -73,5 +99,9 @@ Si Keras no tiene el dataset en caché, necesita conexión en la primera ejecuci
 Si falta la foto, comprueba la ruta y usa comillas si tiene espacios.
 Si la cámara no abre, comprueba los permisos para aplicaciones de escritorio en
 Configuración de Windows y cierra otras aplicaciones que estén usando la cámara.
+Si no se encuentra archive.zip, ponlo en la raíz o en datos/, o usa --zip con su ruta.
+Si faltan los pesos ImageNet y no hay conexión, indica el archivo oficial local
+correspondiente a la resolución elegida mediante --pesos-imagenet RUTA.
+En CPU, consulta el tiempo de una época con --rapido antes de entrenar la selección completa.
 Si el recorte se ve mal, usa un fondo liso con contraste y deja margen alrededor de la prenda.
 Para probar los comandos de Matplotlib desde una terminal sin interfaz, agrega --sin-ventana.

@@ -1,6 +1,21 @@
 # RedNeuronal_PY_TF
 
-Proyecto académico para entrenar y evaluar una red neuronal, ajustar una regresión lineal y reutilizar un modelo guardado para clasificar imágenes de prendas. Usa Python 3.12.2, TensorFlow y Keras para la red neuronal, NumPy para los datos, scikit-learn para la regresión, Matplotlib para las gráficas y OpenCV para procesar imágenes y manejar la cámara.
+Proyecto académico con dos clasificadores de prendas y una regresión lineal. Fashion MNIST sirve para explorar y entrenar una red de 28 × 28 píxeles en escala de grises. Styles usa fotos de catálogo a color y MobileNetV2 para clasificar prendas desde una cámara, con captura manual o modo continuo. Usa Python 3.12.2, TensorFlow, Keras, NumPy, pandas, scikit-learn, Matplotlib y OpenCV.
+
+## Interfaz de escritorio
+
+Desde PowerShell, en la raíz del proyecto y con las dependencias instaladas, abre el laboratorio.
+
+```powershell
+.\.venv\Scripts\python.exe .\iniciar_interfaz.py
+```
+
+- **Cámara** permite elegir Styles o Fashion MNIST, capturar con **Espacio** y alternar el modo continuo con **C**. Muestra los FPS, el recuadro, la entrada al modelo y las tres mejores categorías. **Esc** o **Q** cierran la aplicación desde esta vista.
+- **Imagen** abre una foto local para observar el preprocesamiento o clasificarla con el modelo elegido.
+- **Entrenamiento** prepara el catálogo Styles, configura ambos entrenamientos, explora Fashion MNIST, ejecuta la regresión y verifica el entorno.
+- **Resultados** muestra las gráficas, las métricas y los reportes en la misma ventana.
+
+La interfaz usa modo oscuro con texto blanco en todas las vistas y diálogos. Usa Tkinter, Pillow y la tipografía Geist incluida en `interfaz/fuentes/` con su licencia. En Windows la registra para el proceso. Si Tk no tiene acceso a Geist, usa una tipografía del sistema.
 
 ## Estructura
 
@@ -19,6 +34,16 @@ RedNeuronal_PY_TF/
 │   ├── 03_prediccion_camara.py
 │   ├── clasificacion.py
 │   └── preprocesamiento.py
+├── operacion_04/
+│   ├── 00_preparar_datos.py
+│   ├── 01_entrenar_styles.py
+│   ├── datos_styles.py
+│   ├── etiquetas_styles.py
+│   ├── preprocesamiento_rgb.py
+│   └── clasificacion_styles.py
+├── datos/                     # CSV, JPG y manifiesto de imágenes válidas
+├── interfaz/
+├── iniciar_interfaz.py
 ├── imagenes/
 ├── modelos/
 ├── resultados/
@@ -78,7 +103,7 @@ Guarda una foto de una sola prenda en `imagenes/prenda.jpg` o indica su ruta com
 ```powershell
 python .\operacion_03\01_preprocesamiento.py ".\imagenes\prenda.jpg"
 python .\operacion_03\02_prediccion_imagen.py ".\imagenes\prenda.jpg"
-python .\operacion_03\03_prediccion_camara.py
+python .\operacion_03\03_prediccion_camara.py --modelo fashion_mnist
 ```
 
 El primer comando muestra la foto y su versión preprocesada. El módulo convierte la imagen a gris, estima el fondo usando los bordes y, si encuentra una región suficientemente grande, aísla y recorta el componente principal. Conserva la proporción y centra la prenda clara sobre un fondo oscuro de 28 × 28. Luego normaliza y agrega la dimensión de lote para obtener `(1, 28, 28)`. El segundo comando carga el modelo entrenado y muestra las tres categorías con mayor puntuación, con sus nombres en inglés y español.
@@ -99,3 +124,47 @@ El primer comando muestra la foto y su versión preprocesada. El módulo convier
 Para la cámara, coloca la prenda dentro del recuadro y pulsa **Espacio** para clasificar esa región. Aparecerán la categoría, su puntuación y una vista ampliada de la entrada de 28 × 28. El aviso de puntuación baja aparece por debajo de 60 %. Pulsa **Esc** o **Q** para salir y liberar la cámara. La vista en directo se muestra en memoria. La clasificación solo se ejecuta cuando pulsas Espacio y las capturas no se guardan.
 
 Fashion MNIST contiene imágenes pequeñas en escala de grises con fondos simples. Sombras, fondos con textura, varias prendas y encuadres cerrados pueden dificultar el recorte y la clasificación. La demostración con la cámara es experimental y puede requerir entrenamiento con un conjunto de datos más representativo. Una puntuación Softmax expresa la preferencia del modelo entre sus diez categorías y puede ser alta incluso en una predicción equivocada.
+
+## Operación 04 · Clasificar ropa con Styles
+
+### Preparar el catálogo
+
+Coloca `archive.zip` en la raíz o en `datos/`. El script también busca en `Downloads` y admite `--zip "C:\ruta\archive.zip"`. Conserva el ZIP original, detecta la copia `myntradataset/` y omite la duplicación si coincide con el catálogo principal. Revisa los IDs y los JPG, guarda el manifiesto `datos/styles_validas.csv` y mide una muestra de 300 imágenes en `resultados/styles_resolucion.txt`. Usa `--forzar` para sustituir la extracción local.
+
+```powershell
+.\.venv\Scripts\python.exe .\operacion_04\00_preparar_datos.py
+.\.venv\Scripts\python.exe .\verificar_entorno.py
+```
+
+### Entrenar y evaluar
+
+El entrenamiento utiliza `articleType` en las categorías `Apparel` y `Footwear`. Por defecto, selecciona clases con 400 imágenes o más y muestrea hasta 1 500 por clase. Usa semilla 42 y divide los datos de forma estratificada en entrenamiento, validación y prueba (80/10/10). El conjunto de prueba se utiliza en la evaluación final.
+
+La entrada conserva las proporciones de la foto RGB y usa un borde blanco. El tamaño automático es 128 si la mediana del lado mayor es de hasta 100 píxeles y 224 si supera ese valor. Puedes elegir 96, 128, 160, 192 o 224 con `--tam-imagen`. MobileNetV2 parte de pesos ImageNet y el modelo guardado incorpora la normalización de esos pesos. La fase 1 entrena la capa de clasificación y la fase 2 ajusta las últimas capas de la base.
+
+```powershell
+.\.venv\Scripts\python.exe .\operacion_04\01_entrenar_styles.py --rapido --sin-ventana
+.\.venv\Scripts\python.exe .\operacion_04\01_entrenar_styles.py --sin-ventana
+```
+
+El modo rápido usa hasta 32 imágenes por clase y una época por fase. Ambos comandos escriben en las mismas rutas. El entrenamiento completo muestra una estimación a partir del modo rápido si su historial está disponible. El primer uso descarga los pesos de ImageNet en la caché local `.keras/`. Para trabajar sin red, consigue el archivo oficial `no_top.h5` correspondiente al tamaño elegido y pásalo con `--pesos-imagenet RUTA`. Para ejecutar solo la primera fase, usa `--epocas-fase2 0`.
+
+| Salida | Contenido |
+| --- | --- |
+| `modelos/styles_articletype.keras` | Modelo elegido por pérdida de validación. |
+| `modelos/styles_clases.json`, `modelos/styles_config.json` | Clases ordenadas en inglés y español, tamaño y configuración de entrada. |
+| `resultados/styles_distribucion_clases.csv` | Conteos por clase antes y después de la selección. |
+| `resultados/styles_historial.json`, `resultados/styles_curvas.png` | Métricas por época, tiempos y curvas de entrenamiento. |
+| `resultados/styles_matriz_confusion.png`, `resultados/styles_reporte.txt` | Matriz de confusión, métricas por clase y exactitudes top-1 y top-3 de prueba. |
+
+### Cámara y reutilización
+
+```powershell
+.\.venv\Scripts\python.exe .\operacion_03\03_prediccion_camara.py --modelo styles --cada 5
+```
+
+**Espacio** clasifica una captura, **C** alterna entre manual y continuo, y **Esc** o **Q** cierra la ventana. En continuo se intenta clasificar cada cinco fotogramas y se omiten turnos mientras se procesa una inferencia. La ventana muestra las tres mejores clases, sus puntuaciones y los FPS. Si omites `--modelo`, se usa Styles cuando su modelo está presente y Fashion MNIST en caso contrario.
+
+Styles aprende con fotos de catálogo, principalmente de fondo limpio y con la prenda centrada. La muestra del ZIP analizado tiene una resolución mediana de 60 × 80 píxeles. El rendimiento puede caer con la cámara. Usa buena iluminación, un fondo liso en contraste con la prenda y deja margen dentro del recuadro.
+
+La interfaz de Tkinter reutiliza la captura de OpenCV, el preprocesamiento RGB y los clasificadores. La lectura de cámara y la inferencia se ejecutan en segundo plano. Tkinter consulta los fotogramas y las predicciones con `after()` y actualiza el lienzo desde el hilo de la interfaz.

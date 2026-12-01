@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 from keras.datasets import fashion_mnist
@@ -13,6 +14,7 @@ CATEGORIAS = (
 def main():
     parser = argparse.ArgumentParser(description="Explora las primeras 20 imágenes de Fashion MNIST.")
     parser.add_argument("--sin-ventana", action="store_true", help="Omite la ventana de Matplotlib.")
+    parser.add_argument("--guardar", type=Path, help="Guarda la cuadrícula en la ruta indicada.")
     argumentos = parser.parse_args()
 
     (imagenes_entrenamiento, etiquetas_entrenamiento), (imagenes_prueba, etiquetas_prueba) = (
@@ -29,6 +31,8 @@ def main():
         eje.set_title(CATEGORIAS[etiqueta])
         eje.axis("off")
 
+    if argumentos.guardar:
+        figura.savefig(argumentos.guardar, dpi=130)
     if not argumentos.sin_ventana:
         plt.show()
     plt.close(figura)

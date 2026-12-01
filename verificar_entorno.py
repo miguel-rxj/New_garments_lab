@@ -11,8 +11,12 @@ BIBLIOTECAS = {
     "matplotlib": "matplotlib",
     "scikit-learn": "sklearn",
     "opencv-python": "cv2",
+    "pandas": "pandas",
+    "pytz": "pytz",
+    "pillow": "PIL",
 }
-ENTORNO_ESPERADO = Path(__file__).resolve().parent / ".venv"
+RAIZ = Path(__file__).resolve().parent
+ENTORNO_ESPERADO = RAIZ / ".venv"
 
 
 def main():
@@ -40,6 +44,14 @@ def main():
         except Exception as error:
             print(f"Falló la importación de {modulo}: {error}")
             correcto = False
+
+    for ruta, existe, accion in (
+        ("datos/styles.csv", (RAIZ / "datos/styles.csv").is_file(), "Ejecuta 00_preparar_datos.py."),
+        ("datos/images/", (RAIZ / "datos/images").is_dir(), "Ejecuta 00_preparar_datos.py."),
+        ("modelos/styles_articletype.keras", (RAIZ / "modelos/styles_articletype.keras").is_file(),
+         "Ejecuta 01_entrenar_styles.py."),
+    ):
+        print(f"{ruta}: OK" if existe else f"{ruta}: pendiente. {accion}")
 
     if correcto:
         print("Las dependencias y el entorno son compatibles con el proyecto.")
