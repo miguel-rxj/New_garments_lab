@@ -1,5 +1,6 @@
 RedNeuronal_PY_TF — comandos de PowerShell
-Ejecuta estos bloques desde la raíz del proyecto en VS Code.
+Para clonar e instalar desde cero, sigue la guía de ejecución en README.md.
+Ejecuta estos bloques desde la raíz del proyecto en PowerShell.
 
 PREPARACIÓN INICIAL
 
@@ -65,13 +66,13 @@ python .\operacion_04\00_preparar_datos.py --zip "C:\ruta\archive.zip"
 
 Comprueba los datos y prueba todo el entrenamiento con un subconjunto:
 python .\verificar_entorno.py
-python .\operacion_04\01_entrenar_styles.py --rapido --sin-ventana
+python -X utf8 .\operacion_04\01_entrenar_styles.py --rapido --sin-ventana
 
 Entrena con la selección completa. Los archivos de salida reemplazan los del modo rápido:
-python .\operacion_04\01_entrenar_styles.py --sin-ventana
+python -X utf8 .\operacion_04\01_entrenar_styles.py --sin-ventana
 
 Si el tiempo en CPU es excesivo, ejecuta solo la primera fase:
-python .\operacion_04\01_entrenar_styles.py --epocas-fase2 0 --sin-ventana
+python -X utf8 .\operacion_04\01_entrenar_styles.py --epocas-fase2 0 --sin-ventana
 
 Abre la cámara. Espacio captura, C alterna el modo continuo y Esc o Q sale:
 python .\operacion_03\03_prediccion_camara.py --modelo styles --cada 5

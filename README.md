@@ -2,6 +2,72 @@
 
 Proyecto académico con dos clasificadores de prendas y una regresión lineal. Fashion MNIST sirve para explorar y entrenar una red de 28 × 28 píxeles en escala de grises. Styles usa fotos de catálogo a color y MobileNetV2 para clasificar prendas desde una cámara, con captura manual o modo continuo. Usa Python 3.12.2, TensorFlow, Keras, NumPy, pandas, scikit-learn, Matplotlib y OpenCV.
 
+## Guía de ejecución en Windows
+
+### 1. Clonar e instalar
+
+Instala Git y Python 3.12 de 64 bits con el lanzador `py` y el componente **Tcl/Tk e IDLE**, que proporciona Tkinter para la interfaz. TensorFlow se ejecuta en CPU con esta instalación y requiere Microsoft Visual C++ Redistributable de 64 bits en Windows. [Requisitos de TensorFlow para Windows](https://www.tensorflow.org/install/pip#windows-native)
+
+Abre PowerShell en una carpeta con una ruta corta donde tengas permiso de escritura, por ejemplo `C:\dev`. TensorFlow contiene archivos con nombres largos que pueden superar el límite de rutas de Windows. Si ya descargaste o clonaste el repositorio, abre PowerShell en su raíz y empieza en `py -3.12 --version`. [Rutas largas en Windows](https://docs.python.org/3.12/using/windows.html#removing-the-max-path-limitation)
+
+```powershell
+git clone https://github.com/miguel-rxj/New_garments_lab.git garments-lab
+cd garments-lab
+py -3.12 --version
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe .\verificar_entorno.py
+```
+
+Ejecuta los comandos siguientes desde la raíz del repositorio. La ruta directa al intérprete funciona sin activar el entorno. El verificador debe mostrar que las importaciones funcionan y que Keras usa TensorFlow. En un clon recién instalado, las rutas de Styles aparecen como pendientes hasta que prepares sus datos y entrenes el modelo.
+
+### 2. Comprobar la instalación y abrir la interfaz
+
+```powershell
+.\.venv\Scripts\python.exe .\operacion_02\01_regresion_lineal.py --sin-ventana
+.\.venv\Scripts\python.exe .\iniciar_interfaz.py
+```
+
+La regresión debe imprimir sus métricas y guardar `resultados/regresion_lineal.png`. Puedes abrir la interfaz desde el primer inicio y usar las vistas **Entrenamiento** y **Resultados**. Para clasificar prendas, genera primero el modelo de la opción que quieras usar.
+
+### 3. Preparar la clasificación
+
+**Fashion MNIST.** Entrena el modelo con el comando siguiente. Keras descarga el conjunto de datos la primera vez. Cuando termine, guarda una foto de una sola prenda como `imagenes/prenda.jpg` o sustituye la ruta del segundo comando por la de tu foto.
+
+```powershell
+.\.venv\Scripts\python.exe .\operacion_01\02_red_neuronal.py --sin-ventana
+.\.venv\Scripts\python.exe .\operacion_03\02_prediccion_imagen.py ".\imagenes\prenda.jpg" --sin-ventana
+```
+
+**Styles.** Si quieres usar este clasificador, descarga el ZIP de la versión pequeña del catálogo, que contiene `styles.csv` y `images/` con fotos JPG. Guárdalo en la raíz con el nombre `archive.zip` o pasa la ruta real con `--zip`. [Fashion Product Images (Small) en Kaggle](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-small)
+
+```powershell
+.\.venv\Scripts\python.exe .\operacion_04\00_preparar_datos.py --zip ".\archive.zip"
+.\.venv\Scripts\python.exe -X utf8 .\operacion_04\01_entrenar_styles.py --rapido --sin-ventana
+```
+
+El primer comando extrae y valida el catálogo. El segundo descarga los pesos de ImageNet si faltan y genera `modelos/styles_articletype.keras` junto con `styles_clases.json` y `styles_config.json` en la misma carpeta. `-X utf8` permite redirigir la salida a un archivo sin errores de codificación. El modo rápido comprueba el flujo con un subconjunto. Consulta la operación 04 para entrenar con la selección completa.
+
+**Cámara.** Selecciona el modelo entrenado en la vista **Cámara**. Para usarla necesitas una webcam disponible y permisos de cámara para aplicaciones de escritorio en Windows.
+
+### Problemas frecuentes
+
+| Síntoma | Qué revisar |
+| --- | --- |
+| PowerShell no reconoce `py` | Instala el lanzador de Python o usa `python -m venv .venv` después de comprobar con `python --version` que apunta a Python 3.12. |
+| Pip no encuentra una versión de `requirements.txt` | Confirma que usas Python 3.12 de 64 bits. Si tu índice de paquetes no tiene las versiones fijadas y tu red permite PyPI, prueba `.\.venv\Scripts\python.exe -m pip --isolated install --index-url https://pypi.org/simple -r .\requirements.txt`. |
+| Pip indica un error de ruta al instalar TensorFlow | Clona en una ruta más corta y crea allí un entorno nuevo con `py -3.12 -m venv .venv`. |
+| Falla la importación de `tkinter` | Comprueba Tcl/Tk con `.\.venv\Scripts\python.exe -m tkinter`. Si falta, modifica la instalación de Python y agrega **Tcl/Tk e IDLE**. |
+| Keras informa de otro backend | Ejecuta `$env:KERAS_BACKEND = "tensorflow"` en la misma sesión de PowerShell antes de abrir el proyecto. |
+| Falta un modelo o un reporte | Ejecuta el entrenamiento o la operación que lo genera. Los archivos aparecen en `modelos/` y `resultados/`. |
+| Falla una descarga en la primera ejecución | Comprueba la conexión. Fashion MNIST requiere acceso a su conjunto de datos, y Styles necesita el ZIP y los pesos de ImageNet. |
+| La cámara no abre | Concede acceso a las aplicaciones de escritorio en Configuración de Windows y cierra otras aplicaciones que usen la webcam. |
+
+### Archivos locales
+
+Git conserva el código, la documentación, `requirements.txt`, la tipografía con su licencia y los archivos `.gitkeep`. El entorno `.venv/`, la caché de Keras, los datos de entrenamiento, los modelos, las imágenes de prueba y los resultados se preparan en cada equipo. El `.gitignore` también cubre la configuración local del editor, las credenciales y los archivos temporales.
+
 ## Interfaz de escritorio
 
 Desde PowerShell, en la raíz del proyecto y con las dependencias instaladas, abre el laboratorio.
@@ -21,8 +87,6 @@ La interfaz usa modo oscuro con texto blanco en todas las vistas y diálogos. Us
 
 ```text
 RedNeuronal_PY_TF/
-├── .venv/
-├── .vscode/settings.json
 ├── operacion_01/
 │   ├── 01_explorar_dataset.py
 │   └── 02_red_neuronal.py
@@ -41,7 +105,7 @@ RedNeuronal_PY_TF/
 │   ├── etiquetas_styles.py
 │   ├── preprocesamiento_rgb.py
 │   └── clasificacion_styles.py
-├── datos/                     # CSV, JPG y manifiesto de imágenes válidas
+├── datos/                     # Se genera al preparar Styles
 ├── interfaz/
 ├── iniciar_interfaz.py
 ├── imagenes/
@@ -54,17 +118,7 @@ RedNeuronal_PY_TF/
 └── .gitignore
 ```
 
-## Instalación en Windows
-
-Abre la carpeta raíz en VS Code. Si ya tienes `.venv`, usa ese entorno. Si falta, créalo con `py -3.12 -m venv .venv`. La configuración del proyecto apunta al intérprete de `.venv`. Si VS Code ya guardó otra selección, usa **Python: Select Interpreter** en la paleta de comandos y elige `.venv\Scripts\python.exe`. Confirma la ruta en el resultado de `verificar_entorno.py`.
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r .\requirements.txt
-python .\verificar_entorno.py
-```
-
-[COMANDOS.txt](COMANDOS.txt) reúne las instrucciones de PowerShell y soluciones a problemas frecuentes.
+Si usas VS Code, selecciona `.venv\Scripts\python.exe` con **Python: Select Interpreter**. Los bloques de las operaciones 01 a 03 usan `python`. Para ejecutarlos tal como aparecen, activa antes el entorno con `.\.venv\Scripts\Activate.ps1`. También puedes sustituir `python` por `.\.venv\Scripts\python.exe`. [Referencia de comandos de PowerShell](COMANDOS.txt)
 
 ## Operación 01 · Fashion MNIST
 
@@ -143,8 +197,8 @@ El entrenamiento utiliza `articleType` en las categorías `Apparel` y `Footwear`
 La entrada conserva las proporciones de la foto RGB y usa un borde blanco. El tamaño automático es 128 si la mediana del lado mayor es de hasta 100 píxeles y 224 si supera ese valor. Puedes elegir 96, 128, 160, 192 o 224 con `--tam-imagen`. MobileNetV2 parte de pesos ImageNet y el modelo guardado incorpora la normalización de esos pesos. La fase 1 entrena la capa de clasificación y la fase 2 ajusta las últimas capas de la base.
 
 ```powershell
-.\.venv\Scripts\python.exe .\operacion_04\01_entrenar_styles.py --rapido --sin-ventana
-.\.venv\Scripts\python.exe .\operacion_04\01_entrenar_styles.py --sin-ventana
+.\.venv\Scripts\python.exe -X utf8 .\operacion_04\01_entrenar_styles.py --rapido --sin-ventana
+.\.venv\Scripts\python.exe -X utf8 .\operacion_04\01_entrenar_styles.py --sin-ventana
 ```
 
 El modo rápido usa hasta 32 imágenes por clase y una época por fase. Ambos comandos escriben en las mismas rutas. El entrenamiento completo muestra una estimación a partir del modo rápido si su historial está disponible. El primer uso descarga los pesos de ImageNet en la caché local `.keras/`. Para trabajar sin red, consigue el archivo oficial `no_top.h5` correspondiente al tamaño elegido y pásalo con `--pesos-imagenet RUTA`. Para ejecutar solo la primera fase, usa `--epocas-fase2 0`.

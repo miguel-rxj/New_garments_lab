@@ -3,6 +3,7 @@
 # 1. ENTORNOS VIRTUALES
 # ==========================================
 .venv/
+.venv-*/
 venv/
 env/
 
@@ -15,6 +16,7 @@ __pycache__/
 build/
 dist/
 *.egg-info/
+.eggs/
 
 # ==========================================
 # 3. CACHE Y PRUEBAS
@@ -22,6 +24,7 @@ dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
 .tox/
 .nox/
 .ipynb_checkpoints/
@@ -35,6 +38,7 @@ htmlcov/
 # ==========================================
 .vscode/
 .idea/
+*.code-workspace
 
 # ==========================================
 # 5. CREDENCIALES Y VARIABLES DE ENTORNO
@@ -46,11 +50,15 @@ htmlcov/
 *.key
 *.p12
 *.pfx
+*.ppk
+/.kaggle/
+/kaggle.json
 
 # ==========================================
 # 6. ARCHIVOS TEMPORALES Y DEL SISTEMA
 # ==========================================
 *.tmp
+*.bak
 *.log
 Thumbs.db
 Desktop.ini
@@ -63,6 +71,8 @@ Desktop.ini
 !/modelos/.gitkeep
 *.keras
 *.h5
+*.hdf5
+*.tflite
 
 # ==========================================
 # 8. RESULTADOS Y GRAFICAS
@@ -88,3 +98,4 @@ Desktop.ini
 archive.zip
 /*.zip
 /.keras/
+/.matplotlib/
