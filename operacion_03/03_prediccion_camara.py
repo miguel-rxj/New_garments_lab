@@ -52,13 +52,17 @@ def leer_frame(camara):
     return frame
 
 
+def vista_espejo(frame):
+    x, y, lado = obtener_recuadro(frame)
+    return cv2.flip(frame, 1), (frame.shape[1] - x - lado, y, lado)
+
+
 def texto_opencv(texto):
     return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii")
 
 
 def dibujar_interfaz(frame, resultados, estado, fps, mensaje=""):
-    pantalla = frame.copy()
-    x, y, lado = obtener_recuadro(frame)
+    pantalla, (x, y, lado) = vista_espejo(frame)
     blanco, amarillo = (255, 255, 255), (0, 220, 255)
     cabecera = [
         (f"{estado} | {fps:.1f} FPS", blanco),
@@ -140,10 +144,8 @@ def mostrar_camara(modelo):
             if not exito or cuadro is None:
                 raise RuntimeError("No se pudo leer el video de la cámara.")
 
-            alto, ancho = cuadro.shape[:2]
-            lado = min(alto, ancho) * 3 // 5
-            x, y = (ancho - lado) // 2, (alto - lado) // 2
-            pantalla = cuadro.copy()
+            pantalla, (x, y, lado) = vista_espejo(cuadro)
+            ancho = pantalla.shape[1]
             cv2.rectangle(pantalla, (x, y), (x + lado - 1, y + lado - 1), (0, 220, 0), 2)
             cv2.rectangle(pantalla, (0, 0), (ancho, 60), (0, 0, 0), -1)
             cv2.putText(pantalla, "ESPACIO: clasificar | ESC o Q: salir", (10, 22),
@@ -158,7 +160,7 @@ def mostrar_camara(modelo):
                 break
             if tecla == ord(" "):
                 try:
-                    # Usa el cuadro original para evitar que el recuadro altere la predicción.
+                    x, y, lado = obtener_recuadro(cuadro)
                     entrada = preprocesar(cuadro[y:y + lado, x:x + lado])
                     (_, categoria), puntuacion = predecir(modelo, entrada)[0]
                     categoria = texto_opencv(categoria)

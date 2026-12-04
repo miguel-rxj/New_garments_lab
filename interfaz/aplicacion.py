@@ -11,13 +11,12 @@ from PIL import Image, ImageOps
 
 from operacion_03.preprocesamiento import leer_imagen
 from operacion_04.datos_styles import RESULTADOS, RUTA_MODELO, TAMANOS
-from operacion_04.preprocesamiento_rgb import obtener_recuadro
 
 from .componentes import (
     ACTIVO, BORDE, CAMPO, FONDO, SUPERFICIE, TEXTO, Boton, Visor, barra_oscura, configurar_estilo,
 )
 from .dialogos import confirmar, seleccionar_archivo
-from .servicios import Camara, Inferencia, Tarea, UMBRAL_PUNTUACION, imagen_rgb
+from .servicios import Camara, Inferencia, Tarea, UMBRAL_PUNTUACION, imagen_rgb, vista_espejo
 
 
 MODELOS = {"Styles": "styles", "Fashion MNIST": "fashion_mnist"}
@@ -344,7 +343,8 @@ class Aplicacion:
         if numero != self.numero_frame:
             primera = self.frame is None
             self.numero_frame, self.frame = numero, frame
-            self.visor_camara.mostrar(imagen_rgb(frame), recuadro=obtener_recuadro(frame))
+            vista, recuadro = vista_espejo(frame)
+            self.visor_camara.mostrar(imagen_rgb(vista), recuadro=recuadro)
             if primera:
                 self.controles_camara()
         if self.futuro is not None:

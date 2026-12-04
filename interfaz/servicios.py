@@ -20,6 +20,7 @@ from operacion_04.preprocesamiento_rgb import obtener_recuadro, preprocesar_rgb
 
 video = import_module("operacion_03.03_prediccion_camara")
 UMBRAL_PUNTUACION = video.UMBRAL_PUNTUACION
+vista_espejo = video.vista_espejo
 ESTILO_CONSOLA = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 

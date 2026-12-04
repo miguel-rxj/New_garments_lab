@@ -49,7 +49,7 @@ La regresión debe imprimir sus métricas y guardar `resultados/regresion_lineal
 
 El primer comando extrae y valida el catálogo. El segundo descarga los pesos de ImageNet si faltan y genera `modelos/styles_articletype.keras` junto con `styles_clases.json` y `styles_config.json` en la misma carpeta. `-X utf8` permite redirigir la salida a un archivo sin errores de codificación. El modo rápido comprueba el flujo con un subconjunto. Consulta la operación 04 para entrenar con la selección completa.
 
-**Cámara.** Selecciona el modelo entrenado en la vista **Cámara**. Para usarla necesitas una webcam disponible y permisos de cámara para aplicaciones de escritorio en Windows.
+**Cámara.** Selecciona el modelo entrenado en la vista **Cámara**. Para usarla necesitas una webcam disponible y permisos de cámara para aplicaciones de escritorio en Windows. La vista en directo se muestra como un espejo en Tkinter y OpenCV. El modelo recibe el recorte de la imagen original.
 
 ### Problemas frecuentes
 
